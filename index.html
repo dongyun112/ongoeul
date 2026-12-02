@@ -137,8 +137,8 @@ function home(){var n=new Date(),a=AREAS[S.area],b=ban();
  var G=CATS[0],P=CATS[1],L=CATS[2],F=CATS[3],ig=info(G.days),ip=info(P.days),il=info(L.days),ifd=info(F.days);
  function bdg(i){return b&&i[1]==="on"?["금지 시간","of"]:[i[2],i[1]]}
  h+='<div style="margin-top:12px">'+card({c:"c1",ic:"🛍️",n:"일반쓰레기",g:"gen"},'<span class="t">종량제봉투 · 일몰 후 ~ 오전 6시</span>',bdg(ig));
- var best=ip[1]==="on"||il[1]==="on"?(b?["금지 시간","of"]:["지금 배출 가능","on"]):(ip[1]==="nx"||il[1]==="nx"?["오늘 저녁","nx"]:["예정 있음","of"]);
- h+=card({c:"c2",ic:"♻️",n:"재활용품",g:"plas"},'<span class="t">종이류 · '+ip[2]+'<br>플라스틱·캔·병·비닐 · '+il[2]+'</span>',best);
+ h+=card({c:"c2",ic:"📦",n:"재활용: 종이류",g:"paper"},'<span class="t">종이류·종이팩·스티로폼 · 월·목 수거</span>',bdg(ip));
+ h+=card({c:"c2",ic:"♻️",n:"재활용: 플라스틱·캔·병·비닐",g:"plas"},'<span class="t">투명페트병·캔·고철·유리병·폐비닐 · 화·금 수거</span>',bdg(il));
  h+=card({c:"c3",ic:"🥬",n:"음식물 쓰레기",g:"food"},'<span class="t">전용봉투·용기 · 일몰 후 ~ 오전 6시</span>',bdg(ifd));
  h+=card({c:"c4",ic:"🛋️",n:"대형폐기물",g:"big"},'<span class="t">가구·가전 등 · 신청 후 납부필증 부착</span>',["사전 신고","nx"])+'</div>';
  h+='<div class="grid"><button class="tile" data-v="alerts"><span>🔔</span>배출 알림<small>저녁에 알려드려요</small></button><button class="tile" data-v="report"><span>📸</span>사진·위치 제보<small>무단투기 알리기</small></button></div>';
