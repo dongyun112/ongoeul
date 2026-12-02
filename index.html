@@ -160,12 +160,22 @@ function calUrl(c){var a=S.al[c.k],t=a.time.split(":"),n=new Date(),d=new Date(n
  return"https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("🗑️ "+c.n+" 배출")+"&dates="+f(d)+"/"+f(e)+"&ctz=Asia%2FSeoul&recur="+encodeURIComponent("RRULE:FREQ=WEEKLY;BYDAY="+c.days.map(function(x){return BY[x]}).join(","))+"&details="+encodeURIComponent("온고을 알림 · 내 집 앞에 일몰 후~다음 날 오전 6시까지 배출")}
 function alerts(){var perm=("Notification" in window)?Notification.permission:"unsupported";
  var h=hd(1)+'<h1>🔔 배출 알림</h1><p class="sub">배출할 수 있는 날 저녁, 원하는 시각에 알려드려요.</p>';
+ h+='<div class="card"><b style="color:var(--navy)">📥 캘린더 파일로 알림 받기</b><br><span class="sub">앱을 닫아도 울려요. 받은 파일을 열어 캘린더에 추가하세요. 켜 둔 알림만 담기고, 하나도 안 켰으면 4개 모두 담겨요.</span><button class="btn" id="ics" style="width:100%">알림 파일(.ics) 내려받기</button></div>';
  h+='<div class="card"><b style="color:var(--navy)">앱 알림 권한</b><br><span class="sub">'+({granted:"허용됨",denied:"차단됨 — 브라우저 설정에서 허용해주세요",default:"아직 허용하지 않음",unsupported:"이 브라우저는 알림을 지원하지 않아요"}[perm])+'</span><button class="btn alt" id="perm" style="width:100%">알림 허용하고 테스트 보내기</button></div>';
  CATS.forEach(function(c){var a=S.al[c.k];
   h+='<div class="card"><div class="row"><label for="on_'+c.k+'"><b style="color:var(--navy)">'+c.ic+' '+c.n+'</b><br><span class="sub">'+c.days.map(function(x){return DN[x]}).join("·")+'요일 저녁</span></label><input class="sw" type="checkbox" id="on_'+c.k+'" data-on="'+c.k+'"'+(a.on?' checked':'')+'></div>'
   +'<div class="row" style="margin-top:10px"><label class="sub" for="tm_'+c.k+'">알림 시각</label><input type="time" id="tm_'+c.k+'" data-tm="'+c.k+'" value="'+a.time+'"></div>'
   +'<a class="btn alt" href="'+calUrl(c)+'" target="_blank" rel="noopener">📅 구글 캘린더에 매주 반복 알림 추가</a></div>'});
- return h+'<p class="note">※ 앱 알림은 이 화면을 열어둔 동안 울려요. 앱을 닫아도 받으려면 캘린더 반복 일정을 쓰세요. 완전한 백그라운드 푸시는 서비스워커와 서버가 필요해 다음 단계로 남겨두었어요.</p>'}
+ return h+'<p class="note">※ 앱 자체 알림은 이 화면을 열어둔 동안만 울려요. 앱을 닫아도 받으려면 위의 캘린더 파일이나 캘린더 반복 일정을 쓰세요.</p>'}
+function icsFile(){var list=CATS.filter(function(c){return S.al[c.k].on});if(!list.length)list=CATS;
+ var now=new Date(),f=function(x){return x.getFullYear()+p2(x.getMonth()+1)+p2(x.getDate())+"T"+p2(x.getHours())+p2(x.getMinutes())+"00"};
+ var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ongoeul//KO","CALSCALE:GREGORIAN","BEGIN:VTIMEZONE","TZID:Asia/Seoul","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:+0900","TZOFFSETTO:+0900","TZNAME:KST","END:STANDARD","END:VTIMEZONE"];
+ list.forEach(function(c){var a=S.al[c.k],t=a.time.split(":"),d=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+t[0],+t[1]);
+  for(var i=0;i<8&&(c.days.indexOf(d.getDay())<0||d<now);i++)d.setDate(d.getDate()+1);
+  var nm=c.n.replace(/[,;]/g," ");
+  L.push("BEGIN:VEVENT","UID:"+c.k+"@ongoeul","DTSTAMP:"+now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART;TZID=Asia/Seoul:"+f(d),"DURATION:PT30M","RRULE:FREQ=WEEKLY;BYDAY="+c.days.map(function(x){return BY[x]}).join(","),"SUMMARY:"+nm+" 배출","DESCRIPTION:온고을 알림 - 내 집 앞에 일몰 후부터 다음 날 오전 6시까지 배출","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+nm+" 배출 시간","TRIGGER:PT0S","END:VALARM","END:VEVENT")});
+ L.push("END:VCALENDAR");
+ var u=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar;charset=utf-8"})),el=document.createElement("a");el.href=u;el.download="ongoeul-alarm.ics";document.body.appendChild(el);el.click();el.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 function notify(t,b){toast("🔔 "+t+" — "+b);try{if("Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b})}catch(e){}}
 var fired={};
 setInterval(function(){var n=new Date(),key=n.toDateString()+p2(n.getHours())+p2(n.getMinutes());
@@ -197,6 +207,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
  else if(d.g){S.guide=d.g;if(S.v!=="guide")go("guide");else render()}
  else if(d.a!==undefined){S.area=+d.a;S.loc=null;save();render()}
  else if(d.r){keep();S.type=d.r;render()}
+ else if(t.id==="ics"){try{icsFile();toast("파일을 내려받았어요. 열어서 캘린더에 추가하세요.")}catch(x){toast("파일을 만들지 못했어요. 캘린더 버튼을 이용해주세요.")}}
  else if(t.id==="perm"){try{if(!("Notification" in window)){toast("이 브라우저는 알림을 지원하지 않아요.");return}
   Notification.requestPermission().then(function(){render();notify("온고을 테스트 알림","알림이 잘 도착했어요!")})}catch(x){toast("알림을 켤 수 없는 환경이에요.")}}
  else if(t.id==="gps"){keep();if(!navigator.geolocation){toast("이 기기는 위치를 지원하지 않아요.");return}
